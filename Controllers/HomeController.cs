@@ -387,7 +387,7 @@ public class HomeController : BaseController
     {
         Console.WriteLine("method: /sso");
         var settings = GetSystemSettings();
-        if (settings.Strategy != AuthStrategy.OAuthStrategy)
+        if (SystemSettingsService.UsingOAuth == false)
             return Redirect("/login");
         
         if (User == null)

@@ -18,7 +18,23 @@ public class SystemSettingsService
     /// <summary>
     /// Gets if using OAuth
     /// </summary>
-    public static bool UsingOAuth => Settings?.Strategy == AuthStrategy.OAuthStrategy;
+    public static bool UsingOAuth => EnvironmentOidc != null || Settings?.Strategy == AuthStrategy.OAuthStrategy;
+
+    /// <summary>
+    /// Gets the OpenID Connect provider set in the environment (OidcAuthority, OidcClientId and OidcClientSecret, eg by
+    /// a server like Fortilla that signs its users in), null when they are not all set. Set, it signs in with it whatever
+    /// the settings say, and the initial configuration is skipped (the first user to sign in is the admin)
+    /// </summary>
+    public static (string Authority, string ClientId, string Secret)? EnvironmentOidc
+    {
+        get
+        {
+            string? Env(string name) => Environment.GetEnvironmentVariable(name)?.Trim().Trim('"') is { Length: > 0 } value ? value : null;
+            return Env("OidcAuthority") is { } authority && Env("OidcClientId") is { } clientId && Env("OidcClientSecret") is { } secret
+                ? (authority, clientId, secret)
+                : null;
+        }
+    }
 
     static SystemSettingsService()
     {
@@ -41,7 +57,8 @@ public class SystemSettingsService
         settings.AllowRegister = true;
         Settings = settings;
         SaveSettings();
-        InitConfigDone = false;
+        // signed in by a provider set in the environment there is nothing to set up first
+        InitConfigDone = EnvironmentOidc != null;
     }
 
     private static void SaveSettings()
@@ -88,6 +105,13 @@ public class SystemSettingsService
         {
             Logger.ILog("GetInitConfigDone(): SystemSettings not saved in database");
             return false;
+        }
+
+        // signed in by a provider set in the environment: the first user to sign in is the admin
+        if (EnvironmentOidc != null)
+        {
+            Logger.ILog("GetInitConfigDone(): Using OpenID Connect from the environment");
+            return true;
         }
 
         // look for an admin user
