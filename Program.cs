@@ -79,7 +79,6 @@ bool oAuth = SystemSettingsService.InitConfigDone && SystemSettingsService.Using
 if (oAuth)
 {
     var system = new SystemSettingsService().Get();
-    // the provider set in the environment, else the settings'
     var environmentOidc = SystemSettingsService.EnvironmentOidc;
     builder.Services.AddAuthentication(o =>
         {
@@ -92,6 +91,8 @@ if (oAuth)
             options.ClientId = environmentOidc?.ClientId ?? system.OAuthStrategyClientId;
             options.ClientSecret = environmentOidc?.Secret ?? system.OAuthStrategySecret;
             options.Authority = environmentOidc?.Authority ?? system.OAuthStrategyIssuerBaseUrl;
+            options.ResponseType = Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectResponseType.Code;
+            options.UsePkce = true;
             options.Scope.Add("email");
             options.Scope.Add("openid");
             options.Scope.Add("profile");
