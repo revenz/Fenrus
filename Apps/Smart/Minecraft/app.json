@@ -18,7 +18,24 @@
       "Name": "Port",
       "Id": "port",
       "Type": "string",
-      "Default":"25565"
+      "Default":"25565",
+      "Help": "Java servers use 25565, Bedrock servers 19132. Bedrock needs MCAPI.TR as the Status API."
+    },
+    {
+      "Name": "Status API",
+      "Id": "api",
+      "Type": "select",
+      "Options":
+      [
+        {
+            "Label": "mcapi.us (Java)",
+            "Value": "mcapi.us"
+        },
+        {
+            "Label": "MCAPI.TR (Java and Bedrock)",
+            "Value": "mcapi.tr"
+        }
+      ]
     }
   ]
 }
