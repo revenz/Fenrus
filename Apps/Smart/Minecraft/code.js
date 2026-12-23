@@ -19,10 +19,31 @@
     }
 
     doFetch(args) {
+        if (args.properties['api'] === 'mcapi.tr')
+            return this.fetchMcapiTr(args);
+
         return args.fetch({
             url: `https://mcapi.us/server/status?ip=` + this.getMCUrl(args),
             timeout: 10,
         }).data;
+    }
+
+    // MCAPI.TR, returned in the shape of mcapi.us
+    fetchMcapiTr(args) {
+        // an offline server is a 404 that still has the JSON status as its body
+        let data = args.fetch({
+            url: `https://mcapi.tr/api/v1/status/` + encodeURIComponent(this.getMCUrl(args)),
+            timeout: 10,
+        }).data;
+        return {
+            status: data?.online === true ? 'success' : 'error',
+            online: data?.online === true,
+            players: {
+                now: data?.players?.online,
+                max: data?.players?.max,
+                sample: data?.players?.sample || []
+            }
+        };
     }
 
     status(args) {
