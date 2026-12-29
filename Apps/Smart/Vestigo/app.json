@@ -1,0 +1,19 @@
+{
+  "Name": "Vestigo",
+  "Icon": "icon.png",
+  "TestFunction": true,
+  "Interval": 60,
+  "DefaultSize": "large",
+  "Info":{
+    "Authors": ["cmgfender"],
+    "AppUrl":"https://github.com/cmgfender/playtracker"
+  },
+  "Properties": [
+    {
+      "Name": "API Token",
+      "Id": "apikey",
+      "Type": "password",
+      "Help": "Only needed when Vestigo has a password. Found at Vestigo Settings -> TV, calendar & API tokens. A read-only token is enough."
+    }
+  ]
+}
